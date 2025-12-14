@@ -1,12 +1,262 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>معلومات</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>متجر الحواسيب — عرض الأسعار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1: #0f172a;
+      --bg2: #0b1220;
+      --card: #0f172a88;
+      --accent: #06b6d4;
+      --muted: #94a3b8;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:'Cairo', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+      padding:24px;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:20px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:52px;
+      height:52px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#7c3aed);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:#042f33;
+      box-shadow:0 6px 18px rgba(2,6,23,0.6);
+    }
+    h1{margin:0;font-size:1.25rem}
+    p.lead{margin:0;color:var(--muted);font-size:0.95rem}
+
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .search, .select{
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.04);
+      color:inherit;
+      padding:10px 12px;
+      border-radius:10px;
+      outline:none;
+      min-width:180px;
+    }
+    .search::placeholder{color: #8fa4b9}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:16px;
+      margin-top:18px;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:16px;
+      border-radius:12px;
+      transition:transform .18s ease, box-shadow .18s ease;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .card:hover{
+      transform:translateY(-6px);
+      box-shadow:0 18px 40px rgba(2,6,23,0.6);
+    }
+    .thumb{
+      width:96px;
+      height:72px;
+      border-radius:8px;
+      background:linear-gradient(135deg,#0ea5a4,#7c3aed);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:#021017;
+      flex-shrink:0;
+    }
+    .info{
+      flex:1;
+      min-width:0;
+    }
+    .name{
+      font-weight:600;
+      margin:0 0 6px 0;
+      font-size:1rem;
+    }
+    .specs{
+      margin:0;
+      color:var(--muted);
+      font-size:0.92rem;
+      line-height:1.3;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .meta{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-top:10px;
+      justify-content:space-between;
+    }
+    .price{
+      font-weight:700;
+      color:var(--accent);
+      font-size:1.05rem;
+    }
+    .btn{
+      background:var(--accent);
+      color:#042f33;
+      padding:8px 12px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      font-weight:600;
+    }
+    footer{
+      margin-top:28px;
+      color:var(--muted);
+      text-align:center;
+      font-size:0.9rem;
+    }
+
+    @media (max-width:420px){
+      header{flex-direction:column;align-items:stretch;gap:12px}
+      .controls{justify-content:space-between}
+    }
+  </style>
 </head>
 <body>
-    <p>الاسم: خليل الكردي</p>
-    <p>العمر: 40</p>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">PC</div>
+        <div>
+          <h1>متجر الحواسيب</h1>
+          <p class="lead">أفضل العروض والأسعار محدثة يومياً</p>
+        </div>
+      </div>
+
+      <div class="controls" role="region" aria-label="عناصر التحكم">
+        <input id="search" class="search" type="search" placeholder="ابحث عن طراز أو علامة تجارية..." />
+        <select id="sort" class="select" aria-label="فرز">
+          <option value="recommended">الافتراضي</option>
+          <option value="price-asc">السعر: من الأقل إلى الأعلى</option>
+          <option value="price-desc">السعر: من الأعلى إلى الأقل</option>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <section id="list" class="grid" aria-live="polite">
+        <!-- بطاقات الأجهزة تُضاف هنا عبر جافاسكربت -->
+      </section>
+    </main>
+
+    <footer>
+      تواصل معنا للمزيد من الخصومات — تحديث الأسعار تلقائي
+    </footer>
+  </div>
+
+  <script>
+    // بيانات عيّنة — استبدلها بمصدر بيانات حقيقي لاحقاً (API أو ملف JSON)
+    const products = [
+      { id:1, name: "ديل XPS 13", specs: "Intel i7 · 16GB RAM · 512GB SSD", price: 999 },
+      { id:2, name: "ماك بوك إير M2", specs: "Apple M2 · 8GB RAM · 256GB SSD", price: 1199 },
+      { id:3, name: "لينوفو ThinkPad X1", specs: "Intel i5 · 8GB RAM · 256GB SSD", price: 849 },
+      { id:4, name: "HP Pavilion", specs: "AMD Ryzen 5 · 16GB RAM · 512GB SSD", price: 749 },
+      { id:5, name: "ASUS TUF Gaming", specs: "Intel i7 · 16GB RAM · RTX 4060 · 1TB SSD", price: 1299 }
+    ];
+
+    const listEl = document.getElementById('list');
+    const searchEl = document.getElementById('search');
+    const sortEl = document.getElementById('sort');
+
+    function formatPrice(p){
+      // يُمكن ضبط العملة هنا
+      return p.toLocaleString('ar-EG') + " $";
+    }
+
+    function render(items){
+      listEl.innerHTML = '';
+      if(items.length === 0){
+        listEl.innerHTML = '<p style="grid-column:1/-1;color:var(--muted);text-align:center">لا توجد نتائج</p>';
+        return;
+      }
+      for(const it of items){
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb" aria-hidden="true">${it.name.split(' ')[0]}</div>
+          <div class="info">
+            <h3 class="name">${it.name}</h3>
+            <p class="specs">${it.specs}</p>
+            <div class="meta">
+              <div class="price">${formatPrice(it.price)}</div>
+              <button class="btn" onclick="showDetails(${it.id})">عرض التفاصيل</button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      }
+    }
+
+    function showDetails(id){
+      const p = products.find(x => x.id === id);
+      if(!p) return;
+      alert(`${p.name}\n\nالمواصفات: ${p.specs}\nالسعر: ${formatPrice(p.price)}`);
+    }
+
+    function applyFilters(){
+      const q = searchEl.value.trim().toLowerCase();
+      let items = products.filter(p => {
+        return p.name.toLowerCase().includes(q) || p.specs.toLowerCase().includes(q);
+      });
+      const sort = sortEl.value;
+      if(sort === 'price-asc') items.sort((a,b)=>a.price-b.price);
+      if(sort === 'price-desc') items.sort((a,b)=>b.price-a.price);
+      render(items);
+    }
+
+    // أحداث
+    searchEl.addEventListener('input', () => applyFilters());
+    sortEl.addEventListener('change', () => applyFilters());
+
+    // عرض أولي
+    render(products);
+  </script>
 </body>
 </html>
